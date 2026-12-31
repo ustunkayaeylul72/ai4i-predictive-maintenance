@@ -52,6 +52,12 @@ Sınırlı orman için her dış katın sadece eğitim bölümünde üç iç kat
 
 Tüm geliştirme verisiyle son iç aramada 150 ağaç, en fazla 14 derinlik, bölme için en az 6 kayıt, yaprakta en az 2 kayıt, max_features=0.8 ve 0,45 karar eşiği seçildi. **challenger.joblib** bu adaydır. Dış kat puanları seçim yöntemini değerlendirir. Bu dosyanın bağımsız test puanı henüz yoktur. İlk modelin test ve kayma sonuçları model.joblib ile çalışan uygulamaya aittir. Yeni adayı doğrulamak için daha önce görülmemiş etiketli kayıtlar gerekir.
 
+## Daha güçlü sınırlama deneyi
+
+**python regularize.py** aynı beş dış katta 80 ağaç, ağaç başına %80 örnekleme, altı ayar ve 13 eşik dener. Her dış eğitim bölümündeki üç iç katta en yüksek F1’e en fazla 0,005 uzaklıktaki seçeneklerden önce recall’u yüksek, eşitlikte eğitim farkı küçük olan seçilir. regularized_search.csv içinde 1–5 dış katları, 6 ise tüm geliştirme verisindeki son aramayı gösterir. regularized.csv yalnız dış kat ölçümlerini içerir. regularized.joblib ayrı bir adaydır (derinlik 10, yaprakta en az 3 kayıt, eşik 0,40).
+
+Eğitim F1 ortalaması 0,9228, validasyon F1 ortalaması 0,8911, recall 0,8339 ve precision 0,9581 oldu. Ortalama fark 3,17 puana düştü. Önceki adayın 4,56 puanlık farkına göre azalma esas olarak eğitim skorunun gerilemesinden geliyor. Aynı 8.000 kat dışı tahminde bir ek arıza karşılığında altı ek yanlış alarm oluştu. Sadece kaçırılan arıza ve yanlış alarm maliyetleri hesaba katılırsa bir arızayı kaçırmak altı yanlış alarmdan daha pahalı olduğunda bu sonuç avantajlıdır. Tek vakalık fark yeni veriye genellenemez. Aynı katlar tekrar incelendiği için bu keşif amaçlı bir kıyastır. Test kümesi bu deneyde kullanılmadı.
+
 ## Kaynak
 
 S. Matzka (2020), AI4I 2020 Predictive Maintenance Dataset, UCI Machine Learning Repository.
