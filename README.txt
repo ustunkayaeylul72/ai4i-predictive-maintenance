@@ -33,6 +33,25 @@ http://127.0.0.1:5000 üzerinde AI4I deneyini seçin. Yeni eğitim altı kayıt 
 3. grid.csv tüm seçenekleri, validation.csv her algoritmanın en iyi ayarını içerir. F1 eşitliğinde recall ve sonra AP kullanılır. FE sütunları sıcaklık farkı, güç ve aşınma ile torkun çarpımıdır.
 4. model.joblib tüm eğitim verisine uydurulmuş kazananı içerir. test.csv yalnızca bu modelin son ölçümüdür. drift.csv ve drift.png test kopyasına +3 K müdahalesinin alarm yüküne etkisini gösterir. Etiketler bu senaryo için doğrulanmadı.
 
+## Aşırı öğrenme incelemesi
+
+Sanal ortamda **python audit.py** çalıştırın. Betik aynı 8.000 geliştirme kaydını ayırır, kayıtlı işlem hattını öğrenilmiş ağırlıklar olmadan kopyalar. Test verisi üzerinde tahmin üretmez. MLflow deneyi AI4I-audit altında ayrı tutulur.
+
+| Yaklaşım | Eğitim F1 | Validasyon F1 | Fark | Recall |
+| --- | ---: | ---: | ---: | ---: |
+| İlk rastgele orman | 1,0000 | 0,8864 | 11,36 puan | 0,8081 |
+| Sınırlı orman seçimi | 0,9453 | 0,8996 | 4,56 puan | 0,8303 |
+
+Buradaki değerler beş katın aritmetik ortalamasıdır. İlk seçim tablosunun F1 değeri tüm kat dışı tahminlerden birlikte hesaplandığı için biraz farklıdır. İlk altı modelin ayarları bu veride seçildi, dolayısıyla diagnostics.csv keşif amaçlıdır. Örneğin tek ağaçta ortalama eğitim F1 0,917 ve validasyon F1 0,883. Lojistik regresyonun küçük farkı tek başına yeterli değil, her iki puanı da yaklaşık 0,50.
+
+![Öğrenme eğrisi](learning.png)
+
+İlk ormanda 800'den 6.400 kayda geçince validasyon F1 0,653'ten 0,886'ya çıktı. Grafikteki çubuklar katlar arası bir standart sapma gösterir. Veriler learning.csv içindedir.
+
+Sınırlı orman için her dış katın sadece eğitim bölümünde üç iç kat, sekiz yapılandırma ve 19 eşik kullanıldı. inner.csv iç aramayı, nested.csv dış sonuçları içerir. Dış F1 aralığı 0,878–0,932. Beş katın dördünde ilk modelden yüksek, birinde eşit çıktı. Bu fark kesin üstünlük kanıtı değildir. İç içe doğrulama yalnızca sınırlı orman ayar seçimini kapsar, önceki altı algoritmanın seçimini tekrarlamaz.
+
+Tüm geliştirme verisiyle son iç aramada 150 ağaç, en fazla 14 derinlik, bölme için en az 6 kayıt, yaprakta en az 2 kayıt, max_features=0.8 ve 0,45 karar eşiği seçildi. **challenger.joblib** bu adaydır. Dış kat puanları seçim yöntemini değerlendirir. Bu dosyanın bağımsız test puanı henüz yoktur. İlk modelin test ve kayma sonuçları model.joblib ile çalışan uygulamaya aittir. Yeni adayı doğrulamak için daha önce görülmemiş etiketli kayıtlar gerekir.
+
 ## Kaynak
 
 S. Matzka (2020), AI4I 2020 Predictive Maintenance Dataset, UCI Machine Learning Repository.
